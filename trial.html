@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>引导学习 · 内部试用 · 线性代数</title>
+<style>
+  :root{--blue:#2b6cb0;--ink:#1a202c;--sub:#4a5568;--line:#e2e8f0;--bg:#f7fafc;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;}
+  header{background:linear-gradient(90deg,#1e3a8a,#2b6cb0);color:#fff;padding:14px 20px;}
+  header h1{font-size:20px;margin:0;font-weight:600;}
+  header .sub{font-size:13px;opacity:.9;}
+  .wrap{max-width:820px;margin:0 auto;padding:18px 20px 50px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .card h2{font-size:16px;margin:0 0 8px;color:var(--blue);}
+  .note{background:#fffbea;border:1px solid #f6e05e;border-radius:8px;padding:10px 14px;font-size:14px;}
+  ol,ul{margin:6px 0;padding-left:22px;font-size:14.5px;}
+  .unit{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;}
+  .unit .t{flex:1;min-width:240px;}
+  .unit .t b{font-size:15.5px;}
+  .unit .t div{font-size:13.5px;color:var(--sub);}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .btns a{text-decoration:none;font-size:14px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:#fff;}
+  .btns a.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .btns a:hover{border-color:var(--blue);}
+  .todo{font-size:14px;color:var(--sub);}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:#718096;text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <h1>引导学习 · 内部试用</h1>
+  <div class="sub">线性代数可视化工具箱 · 给工具加上“引导任务”的新形式</div>
+</header>
+<div class="wrap">
+  <div class="note">本页仅供课程组老师内部试用，还没有挂到工具箱首页。欢迎试用后提建议。</div>
+
+  <div class="card">
+    <h2>这是什么</h2>
+    <p style="margin:0;font-size:14.5px">现有工具以“自由探索”为主，适合课堂演示。这次试做的是面向<b>学生课后自学</b>的“引导学习”：在同一个工具里，按步骤给出任务，学生动手操作到位后自动打勾，并弹出要点和一道“想一想”小题，最后有汇总和练习。</p>
+    <p style="margin:8px 0 0;font-size:14.5px">每个页面有三种模式：<b>引导学习</b>（自学）、<b>自由探索</b>（课堂演示）、<b>练习</b>（随机出题）。</p>
+  </div>
+
+  <div class="card">
+    <h2>试用页面</h2>
+    <div class="unit">
+      <div class="t">
+        <b>三平面的位置关系</b>（第三章 §3 线性方程组的解）
+        <div>三元方程组的解与三个平面的公共点；用 R(A)、R(A, b) 判断八种位置关系；5 个引导任务 ＋ 随机练习。</div>
+      </div>
+    </div>
+    <div class="btns">
+      <a class="primary" href="./trial-planes.html?mode=guide">引导学习</a>
+      <a href="./trial-planes.html?mode=explore">自由探索</a>
+      <a href="./trial-planes.html?mode=practice">练习</a>
+    </div>
+    <p class="todo" style="margin:12px 0 0">后续计划：根据大家的意见定下格式后，再逐个给其他工具补引导任务。</p>
+  </div>
+
+  <div class="card">
+    <h2>试用建议（约 10 分钟）</h2>
+    <ol>
+      <li>先点“引导学习”，<b>以学生身份</b>把 5 个任务走一遍；</li>
+      <li>再点“自由探索”，试试例子按钮、滑块和“沿交线方向看”；</li>
+      <li>最后做几道“练习”。手机和电脑最好都试一下。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>请重点反馈</h2>
+    <ol>
+      <li>任务的难度和步数是否合适？学生会不会卡在某一步？</li>
+      <li>任务说明、要点的文字是否清楚？有没有和教材说法不一致的地方？</li>
+      <li>这种形式更适合课后自学，还是也可以用在课堂上？</li>
+      <li>您最希望下一个给哪个知识点加引导任务？</li>
+      <li>手机上是否好用（画面大小、拖动、输入）？</li>
+    </ol>
+    <p style="margin:8px 0 0;font-size:14.5px">意见请在课程组群里反馈，截图加一句话即可。</p>
+  </div>
+
+  <footer>© 北京信息科技大学 线性代数课程组 · 内部试用</footer>
+</div>
+</body>
+</html>

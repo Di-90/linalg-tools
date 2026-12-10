@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>三平面的位置关系 · 引导学习试用 · 线性代数</title>
+<script src="./vendor/three.min.js"></script>
+<script src="./vendor/OrbitControls.js"></script>
+<style>
+  :root{
+    --blue:#2b6cb0; --gold:#b7791f; --green:#2f855a; --purple:#6b46c1; --red:#c53030;
+    --ink:#1a202c; --sub:#4a5568; --line:#e2e8f0; --bg:#f7fafc; --panel:#fff;
+    --p1:#2b6cb0; --p2:#dd6b20; --p3:#2f855a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;}
+  math{font-family:"Cambria Math","STIX Two Math",serif;font-size:1.05em;}
+  math .bm{font-weight:bold;}
+  header.appbar{background:linear-gradient(90deg,#1e3a8a,#2b6cb0);color:#fff;padding:12px 20px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  header.appbar h1{font-size:19px;margin:0;font-weight:600;}
+  header.appbar .sub{font-size:12.5px;opacity:.9;}
+  header.appbar .tag{font-size:12px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;}
+  header.appbar .back{margin-left:auto;color:#fff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;}
+  .wrap{max-width:960px;margin:0 auto;padding:18px 20px 50px;}
+  .unit{background:#eef4fb;border:1px solid #cfe0f2;border-left:3px solid var(--blue);border-radius:8px;padding:12px 16px;font-size:13.5px;color:#2a4365;margin-bottom:18px;}
+  .unit h3{margin:0 0 6px;font-size:14px;color:var(--blue);}
+  .unit ol{margin:4px 0 8px;padding-left:22px;}
+  .unit .rel{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;}
+  .unit .rel a{color:var(--blue);}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:16px;}
+  .card h2{font-size:14px;margin:0 0 12px;color:var(--sub);font-weight:600;letter-spacing:.3px;}
+  #canvas-container{width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;justify-content:center;position:relative;
+       background:radial-gradient(120% 120% at 50% 12%,#ffffff 0%,#f3f7fb 55%,#e8eef6 100%);}
+  #canvas-container canvas{display:block;max-width:100%;cursor:grab;}
+  #veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:15px;color:var(--ink);background:rgba(247,250,252,.6);pointer-events:none;}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:10px;justify-content:center;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:16px;height:10px;border-radius:2px;display:inline-block;}
+  .hint{font-size:12px;color:var(--sub);text-align:center;margin-top:6px;}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;}
+  @media (max-width:760px){.two{grid-template-columns:1fr;}}
+  .aug{display:inline-grid;grid-template-columns:auto repeat(3,auto) 2px auto;gap:6px 6px;align-items:center;padding:8px 12px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:3px;}
+  .aug .bar{width:2px;height:100%;background:var(--ink);}
+  .aug .pl{font-size:12.5px;font-weight:600;}
+  .aug input{width:52px;font-size:15px;padding:4px 4px;border:1px solid var(--line);border-radius:6px;text-align:center;font-variant-numeric:tabular-nums;}
+  .aug input:focus{outline:none;border-color:var(--blue);}
+  .sl{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px;}
+  .sl input[type=range]{flex:1;}
+  .sl b{min-width:36px;text-align:right;font-variant-numeric:tabular-nums;}
+  button{padding:6px 12px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:13.5px;cursor:pointer;color:var(--ink);transition:.15s;}
+  button:hover{border-color:var(--blue);}
+  button:disabled{opacity:.45;cursor:default;}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  .presets button{font-size:12.5px;padding:5px 9px;}
+  .presets button.on{border-color:var(--blue);background:#eef4fb;color:var(--blue);font-weight:600;}
+  .readout{font-size:14.5px;line-height:2;}
+  .readout .k{display:inline-block;min-width:44px;font-size:13px;color:var(--sub);}
+  .verdict{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;}
+  .v-U{background:var(--green);} .v-L{background:var(--purple);} .v-N{background:var(--red);}
+  .modebar{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 16px;background:#fff;}
+  .modebar button{transition:none;border:none;border-radius:0;padding:8px 20px;font-size:14px;background:#fff;color:var(--sub);}
+  .modebar button.on{background:var(--blue);color:#fff;}
+  /* 引导任务 */
+  .steps{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+  .steps span{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sub);cursor:pointer;}
+  .steps span.cur{border-color:var(--blue);color:var(--blue);font-weight:600;}
+  .steps span.done{background:#e6f4ea;border-color:#9ae6b4;color:var(--green);}
+  .task h3{margin:0 0 6px;font-size:15.5px;}
+  .task .do{font-size:14.5px;line-height:1.95;}
+  .task .status{margin-top:10px;font-size:14px;min-height:22px;}
+  .task .status.wait{color:var(--sub);}
+  .task .status.ok{color:var(--green);font-weight:600;}
+  .insight{margin-top:10px;padding:10px 14px;background:#fffbea;border:1px solid #f6e05e;border-radius:8px;font-size:14px;line-height:1.95;}
+  .insight b{color:#975a16;}
+  .opts{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .opts label{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:14px;}
+  .opts label:hover{border-color:var(--blue);background:#f7fafc;}
+  .opts label.sel{border-color:var(--blue);background:#eef4fb;}
+  .opts label.right{border-color:var(--green);background:#e6f4ea;}
+  .opts label.wrong{border-color:var(--red);background:#fff5f5;}
+  .tbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .primary{background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important;}
+  table.sum{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px;}
+  table.sum th,table.sum td{border:1px solid var(--line);padding:5px 8px;text-align:center;}
+  table.sum th{background:#f1f5f9;}
+  table.sum td.g{text-align:left;}
+  /* 练习 */
+  .quizhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+  .quizhead h2{margin:0;}
+  .stats{font-size:12.5px;color:var(--sub);} .stats b{color:var(--ink);}
+  .qbody{font-size:15px;line-height:2;}
+  .qin{width:56px;font-size:16px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;text-align:center;}
+  .feedback{margin-top:10px;font-size:14px;min-height:22px;line-height:1.9;}
+  .feedback.ok{color:var(--green);} .feedback.no{color:var(--red);}
+  .sol{margin-top:8px;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;font-size:13.5px;line-height:1.95;color:var(--ink);}
+  .warn{color:var(--red);font-size:13.5px;}
+  footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:#718096;text-align:center;}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <h1>三平面的位置关系</h1>
+  <span class="sub">三元线性方程组的解 ＝ 三个平面的公共点</span>
+  <span class="tag">内部试用 · 第三章 §3</span>
+  <a class="back" href="./trial.html">← 试用说明</a>
+</header>
+
+<div class="wrap">
+  <div class="unit">
+    <h3>本知识点</h3>
+    学完后你应该能够：
+    <ol>
+      <li>说出三元线性方程组的每个方程在空间中是一个平面，方程组的解就是三个平面的公共点；</li>
+      <li>用 <math><mi>R</mi><mo>(</mo><mi class="bm">A</mi><mo>)</mo></math> 与 <math><mi>R</mi><mo>(</mo><mi class="bm">A</mi><mo>,</mo><mi class="bm">b</mi><mo>)</mo></math> 判断解的情况，并对应到三个平面的位置关系；</li>
+      <li>理解为什么只改右端常数 <math><mi class="bm">b</mi></math> 不会改变 <math><mi>R</mi><mo>(</mo><mi class="bm">A</mi><mo>)</mo></math>，几何上就是平面只平移、不转动。</li>
+    </ol>
+    <div class="rel">
+      <span>前置：<a href="./L9_高斯消元.html">L9 高斯消元与行阶梯形</a>（求秩）</span>
+      <span>后续：<a href="./L15_克拉默法则.html">L15 克拉默法则</a>、<a href="./L11_线性相关性与生成的向量空间.html">L11 线性相关性</a></span>
+      <span>教材：第三章 §3 线性方程组的解</span>
+    </div>
+  </div>
+
+  <div class="modebar">
+    <button id="mGuide" class="on">引导学习</button>
+    <button id="mExplore">自由探索</button>
+    <button id="mPractice">练习</button>
+  </div>
+
+  <div class="card">
+    <div id="canvas-container"><div id="veil">答题后显示三个平面</div></div>
+    <div class="legend">
+      <span><i style="background:var(--p1);opacity:.6"></i>平面 π₁</span>
+      <span><i style="background:var(--p2);opacity:.6"></i>平面 π₂</span>
+      <span><i style="background:var(--p3);opacity:.6"></i>平面 π₃</span>
+      <span><i style="background:#1a202c;height:3px"></i>两平面的交线</span>
+      <span><i style="background:var(--purple);height:5px"></i>三平面的公共直线</span>
+      <span><i style="background:var(--gold);width:10px;border-radius:50%"></i>公共点</span>
+    </div>
+    <div class="tbtns" style="justify-content:center;margin-top:8px"><button id="vAlong">沿交线方向看</button><button id="vReset">复位视角</button></div>
+    <div class="hint" id="canvasHint">拖动旋转视角 · 滚轮缩放 · 右键平移（图中只画出立方体范围内的部分）</div>
+  </div>
+
+  <!-- 引导任务 -->
+  <div class="card" id="guideCard">
+    <h2>引导任务</h2>
+    <div class="steps" id="steps"></div>
+    <div class="task" id="task"></div>
+  </div>
+
+  <!-- 方程组输入与读数（引导、探索共用） -->
+  <div class="card" id="inputCard">
+    <div class="two">
+      <div>
+        <h2>增广矩阵 (<math><mi class="bm">A</mi><mo>,</mo><mi class="bm">b</mi></math>)</h2>
+        <div class="aug" id="aug"></div>
+        <div id="sliders"></div>
+        <div class="presets" id="presetBox"></div>
+      </div>
+      <div>
+        <h2>判断</h2>
+        <div class="readout" id="readout"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 练习 -->
+  <div class="card" id="quizCard" style="display:none;">
+    <div class="quizhead">
+      <h2>练习 · 三平面的位置关系</h2>
+      <span class="stats" id="quizStats"></span>
+    </div>
+    <div class="qbody" id="qBody"></div>
+    <div class="feedback" id="qFeedback"></div>
+    <div class="tbtns">
+      <button class="primary" id="qSubmit">提交</button>
+      <button id="qHint">提示</button>
+      <button id="qReveal">看解析</button>
+      <button id="qNext">下一题 ▸</button>
+    </div>
+  </div>
+
+  <footer>© 北京信息科技大学 线性代数课程组 · 本页仅供课程组内部试用</footer>
+</div>
+
+<script>
+/* ═════════════ 数学部分 ═════════════ */
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const nrm=a=>Math.hypot(a[0],a[1],a[2]);
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+
+function rankOf(M){
+  const A=M.map(r=>r.slice()), m=A.length, n=A[0].length;
+  const tol=1e-9*Math.max(1,...A.flat().map(Math.abs));
+  let r=0;
+  for(let c=0;c<n&&r<m;c++){
+    let p=r; for(let i=r+1;i<m;i++) if(Math.abs(A[i][c])>Math.abs(A[p][c])) p=i;
+    if(Math.abs(A[p][c])<tol) continue;
+    [A[r],A[p]]=[A[p],A[r]];
+    for(let i=0;i<m;i++){ if(i===r) continue; const f=A[i][c]/A[r][c]; for(let k=c;k<n;k++) A[i][k]-=f*A[r][k]; }
+    r++;
+  }
+  return r;
+}
+const nOf=row=>row.slice(0,3);
+const isZeroN=row=>nrm(nOf(row))<1e-12;
+function parallel(r1,r2){ const a=nOf(r1),b=nOf(r2); return nrm(cross(a,b))<1e-9*nrm(a)*nrm(b); }
+function coincide(r1,r2){ return parallel(r1,r2) && rankOf([r1,r2])===1; }
+
+const INFO={
+  U :{tag:"唯一解",  v:"U", geo:"三个平面交于一点"},
+  L3:{tag:"无穷多解",v:"L", geo:"三个平面互不重合，交于同一条直线"},
+  L2:{tag:"无穷多解",v:"L", geo:"两个平面重合，第三个平面与它相交于一条直线"},
+  P :{tag:"无穷多解",v:"L", geo:"三个平面重合"},
+  N1:{tag:"无解",    v:"N", geo:"三个平面两两相交，三条交线互相平行（没有公共点）"},
+  N2:{tag:"无解",    v:"N", geo:"两个平面平行，第三个平面与它们都相交"},
+  N3:{tag:"无解",    v:"N", geo:"三个平面互相平行（互不重合）"},
+  N4:{tag:"无解",    v:"N", geo:"两个平面重合，第三个平面与它们平行"},
+};
+const ORDER=["U","L3","L2","P","N1","N2","N3","N4"];
+
+function classify(rows){
+  const rA=rankOf(rows.map(nOf)), rAb=rankOf(rows);
+  // 重合的平面归为一组
+  const grp=[0,1,2];
+  for(let i=0;i<3;i++) for(let j=i+1;j<3;j++)
+    if(!isZeroN(rows[i])&&!isZeroN(rows[j])&&coincide(rows[i],rows[j])&&grp[j]===j) grp[j]=grp[i];
+  const reps=[...new Set(grp)];
+  const zero=rows.map(isZeroN);
+  let code=null;
+  if(!zero.some(x=>x)){
+    if(rA===3) code="U";
+    else if(rA===2){
+      if(rAb===2) code = reps.length===3?"L3":"L2";
+      else{ let par=false; for(let i=0;i<3;i++)for(let j=i+1;j<3;j++) if(parallel(rows[i],rows[j])) par=true; code=par?"N2":"N1"; }
+    }else if(rA===1){
+      code = rAb===1 ? "P" : (reps.length===3?"N3":"N4");
+    }
+  }
+  return {rA,rAb,code,grp,reps,zero};
+}
+
+/* 两平面交线：点 + 方向 */
+function lineOf(r1,r2){
+  const n1=nOf(r1),n2=nOf(r2),d1=r1[3],d2=r2[3];
+  const dir=cross(n1,n2), dd=dot(dir,dir);
+  const p=mul(add(mul(n1, d1*dot(n2,n2)-d2*dot(n1,n2)), mul(n2, d2*dot(n1,n1)-d1*dot(n1,n2))), 1/dd);
+  return {p,dir};
+}
+function det3(M){ return M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]); }
+function solveUnique(rows){
+  const A=rows.map(nOf), b=rows.map(r=>r[3]), D=det3(A);
+  return [0,1,2].map(k=>det3(A.map((r,i)=>r.map((v,j)=>j===k?b[i]:v)))/D);
+}
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+function niceDir(d){
+  const isInt=d.every(v=>Math.abs(v-Math.round(v))<1e-9);
+  let v=d.slice();
+  if(isInt){ v=v.map(Math.round); const g=v.reduce((s,x)=>gcd(s,x),0)||1; v=v.map(x=>x/g); }
+  const f=v.find(x=>Math.abs(x)>1e-12); if(f<0) v=v.map(x=>-x);
+  return v.map(x=>Math.abs(x)<1e-12?0:x);
+}
+/* 通解：返回 {xi:[...], eta} */
+function generalSolution(rows,cls){
+  if(cls.code==="L3"||cls.code==="L2"){
+    let i=-1,j=-1;
+    for(let a=0;a<3&&i<0;a++)for(let b=a+1;b<3;b++) if(!parallel(rows[a],rows[b])){i=a;j=b;break;}
+    const dir=niceDir(cross(nOf(rows[i]),nOf(rows[j])));
+    let k=0; for(let t=1;t<3;t++) if(Math.abs(dir[t])>Math.abs(dir[k])) k=t;
+    const o=[0,1,2].filter(t=>t!==k), ni=nOf(rows[i]), nj=nOf(rows[j]);
+    const D=ni[o[0]]*nj[o[1]]-ni[o[1]]*nj[o[0]];
+    const eta=[0,0,0];
+    eta[o[0]]=(rows[i][3]*nj[o[1]]-ni[o[1]]*rows[j][3])/D;
+    eta[o[1]]=(ni[o[0]]*rows[j][3]-rows[i][3]*nj[o[0]])/D;
+    return {xi:[dir],eta};
+  }
+  if(cls.code==="P"){
+    const r=rows[0], n=nOf(r); let k=0; for(let t=1;t<3;t++) if(Math.abs(n[t])>Math.abs(n[k])) k=t;
+    const f=[0,1,2].filter(t=>t!==k);
+    const xis=f.map(fv=>{ const v=[0,0,0]; v[fv]=1; v[k]=-n[fv]/n[k]; return v; });
+    const eta=[0,0,0]; eta[k]=r[3]/n[k];
+    return {xi:xis,eta};
+  }
+  return null;
+}
+
+/* ═════════════ MathML 输出 ═════════════ */
+function frac(x){ for(let d=1;d<=24;d++){ const n=Math.round(x*d); if(Math.abs(x*d-n)<1e-7*d) return {n,d}; } return null; }
+function valML(x,forceSign){
+  if(Math.abs(x)<1e-12) x=0;
+  const neg=x<0, f=frac(Math.abs(x));
+  let body;
+  if(f) body = f.d===1?`<mn>${f.n}</mn>`:`<mfrac><mn>${f.n}</mn><mn>${f.d}</mn></mfrac>`;
+  else body=`<mn>${(+Math.abs(x).toFixed(2)).toString()}</mn>`;
+  return (neg?`<mo form="prefix" lspace="0" rspace="0.05em">−</mo>`:"")+body;
+}
+const VARS=["x","y","z"];
+function eqML(row){
+  let s="", first=true;
+  for(let k=0;k<3;k++){
+    const c=row[k]; if(Math.abs(c)<1e-12) continue;
+    const a=Math.abs(c), coef = Math.abs(a-1)<1e-12 ? "" : valML(a);
+    if(first){ s+=(c<0?`<mo>−</mo>`:"")+coef+`<mi>${VARS[k]}</mi>`; first=false; }
+    else s+=`<mo>${c<0?"−":"+"}</mo>`+coef+`<mi>${VARS[k]}</mi>`;
+  }
+  if(first) s="<mn>0</mn>";
+  return `<math>${s}<mo>=</mo>${valML(row[3])}</math>`;
+}
+function colML(v){ return `<mrow><mo>(</mo><mtable rowspacing="0.15em">${v.map(x=>`<mtr><mtd>${valML(x)}</mtd></mtr>`).join("")}</mtable><mo>)</mo></mrow>`; }
+function augML(rows){
+  const tr=rows.map(r=>`<mtr>${r.slice(0,3).map(x=>`<mtd>${valML(x)}</mtd>`).join("")}<mtd style="border-left:1.4px solid #1a202c;padding-left:.55em">${valML(r[3])}</mtd></mtr>`).join("");
+  return `<math><mrow><mo>(</mo><mtable columnspacing="0.75em" rowspacing="0.25em">${tr}</mtable><mo>)</mo></mrow></math>`;
+}
+const PL=`<mo lspace="0" rspace="0">(</mo>`, PR_=`<mo lspace="0" rspace="0">)</mo>`;
+const RA=`<mi>R</mi>${PL}<mi class="bm">A</mi>${PR_}`, RAB=`<mi>R</mi>${PL}<mi class="bm">A</mi><mo>,</mo><mi class="bm">b</mi>${PR_}`;
+</script>
+
+<script>
+/* ═════════════ 三维场景（z 轴朝上） ═════════════ */
+const container=document.getElementById("canvas-container");
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,0.1,1000);
+camera.up.set(0,0,1);
+camera.position.set(13,8.5,8);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+if("outputEncoding" in renderer && THREE.sRGBEncoding!==undefined) renderer.outputEncoding=THREE.sRGBEncoding;
+container.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.75));
+const key=new THREE.DirectionalLight(0xffffff,0.8); key.position.set(6,8,12); scene.add(key);
+const fill=new THREE.DirectionalLight(0xdce7f5,0.35); fill.position.set(-7,-6,-4); scene.add(fill);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=0.06; controls.minDistance=6; controls.maxDistance=40;
+const group=new THREE.Group(); scene.add(group);
+const R=4;                                           // 画图范围：立方体 [-4,4]³
+const PCOL=[0x2b6cb0,0xdd6b20,0x2f855a], PCSS=["#2b6cb0","#dd6b20","#2f855a"];
+const SUBS=["₁","₂","₃"];
+
+function toMath(str,bold){
+  let out="";
+  for(const ch of str){ const cp=ch.codePointAt(0);
+    if(cp>=0x41&&cp<=0x5A) out+=String.fromCodePoint((bold?0x1D468:0x1D434)+(cp-0x41));
+    else if(cp>=0x61&&cp<=0x7A) out+= (!bold&&ch==="h")?"ℎ":String.fromCodePoint((bold?0x1D482:0x1D44E)+(cp-0x61));
+    else if(ch==="π") out+="𝜋";
+    else out+=ch; }
+  return out;
+}
+function makeLabel(text,color,worldH){
+  const dpr=Math.min(2,window.devicePixelRatio||1), fs=64, pad=12;
+  const T=toMath(text,false), font=`${fs}px "Cambria Math","STIX Two Math",serif`;
+  const m=document.createElement("canvas").getContext("2d"); m.font=font;
+  const w=Math.ceil(m.measureText(T).width)+pad*2, h=fs+pad*2;
+  const c=document.createElement("canvas"); c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
+  const cx=c.getContext("2d"); cx.scale(dpr,dpr); cx.font=font; cx.textAlign="center"; cx.textBaseline="middle";
+  cx.lineJoin="round"; cx.lineWidth=fs*0.16; cx.strokeStyle="rgba(255,255,255,.95)"; cx.strokeText(T,w/2,h/2);
+  cx.fillStyle=color; cx.fillText(T,w/2,h/2);
+  const tex=new THREE.CanvasTexture(c); tex.minFilter=THREE.LinearFilter;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+  sp.renderOrder=10; const H=worldH||0.6; sp.scale.set(H*w/h,H,1); return sp;
+}
+function seg(p,q,color,r){
+  const a=new THREE.Vector3(...p), b=new THREE.Vector3(...q), v=b.clone().sub(a), L=v.length();
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,16), new THREE.MeshStandardMaterial({color,roughness:.45}));
+  m.position.copy(a.clone().add(b).multiplyScalar(.5));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), v.normalize());
+  return m;
+}
+function arrow(v,color,r){
+  const g=new THREE.Group(), len=nrm(v), hl=0.35;
+  g.add(seg([0,0,0],mul(v,(len-hl)/len),color,r));
+  const head=new THREE.Mesh(new THREE.ConeGeometry(r*3.2,hl,20),new THREE.MeshStandardMaterial({color}));
+  head.position.set(...mul(v,(len-hl/2)/len));
+  head.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...v).normalize());
+  g.add(head); return g;
+}
+const CORN=[[-R,-R,-R],[R,-R,-R],[R,R,-R],[-R,R,-R],[-R,-R,R],[R,-R,R],[R,R,R],[-R,R,R]];
+const EDGES=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+function planePoly(n,d){
+  const pts=[];
+  EDGES.forEach(([i,j])=>{
+    const p=CORN[i],q=CORN[j], f0=dot(n,p)-d, f1=dot(n,q)-d;
+    if(Math.abs(f0)<1e-9) pts.push(p);
+    if(f0*f1<0){ const t=f0/(f0-f1); pts.push(add(p,mul(sub(q,p),t))); }
+  });
+  const u=[]; pts.forEach(p=>{ if(!u.some(q=>nrm(sub(p,q))<1e-6)) u.push(p); });
+  if(u.length<3) return [];
+  const c=mul(u.reduce(add,[0,0,0]),1/u.length), nn=mul(n,1/nrm(n));
+  const e1=mul(sub(u[0],c),1/nrm(sub(u[0],c))), e2=cross(nn,e1);
+  u.sort((a,b)=>Math.atan2(dot(sub(a,c),e2),dot(sub(a,c),e1))-Math.atan2(dot(sub(b,c),e2),dot(sub(b,c),e1)));
+  return u;
+}
+function clipLine(p,dir){
+  let t0=-1e9,t1=1e9;
+  for(let k=0;k<3;k++){
+    if(Math.abs(dir[k])<1e-12){ if(p[k]<-R||p[k]>R) return null; continue; }
+    let a=(-R-p[k])/dir[k], b=(R-p[k])/dir[k]; if(a>b)[a,b]=[b,a];
+    t0=Math.max(t0,a); t1=Math.min(t1,b);
+  }
+  if(t0>=t1) return null;
+  return [add(p,mul(dir,t0)),add(p,mul(dir,t1))];
+}
+function clearGroup(){
+  while(group.children.length){ const o=group.children[0];
+    o.traverse(n=>{ if(n.geometry) n.geometry.dispose(); if(n.material){ if(n.material.map) n.material.map.dispose(); n.material.dispose(); } });
+    group.remove(o); }
+}
+function drawStatic(){
+  const lp=[]; EDGES.forEach(([i,j])=>lp.push(...CORN[i],...CORN[j]));
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(lp,3));
+  group.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xa0aec0,transparent:true,opacity:.45})));
+  [[5.2,0,0,"x"],[0,5.2,0,"y"],[0,0,5.2,"z"]].forEach(a=>{
+    group.add(arrow([a[0],a[1],a[2]],0x94a3b8,0.02));
+    const s=makeLabel(a[3],"#475569"); s.position.set(a[0]*1.1,a[1]*1.1,a[2]*1.1); group.add(s);
+  });
+}
+const LABDIR=[[1,-1,1],[-1,1,1],[1,1,-1]];
+let lastLines=[];
+function drawSystem(rows,cls,hide){
+  clearGroup(); drawStatic(); lastLines=[];
+  if(hide) return;
+  // 平面（重合的只画一次）
+  cls.reps.forEach(i=>{
+    if(cls.zero[i]) return;
+    const poly=planePoly(nOf(rows[i]),rows[i][3]); if(!poly.length) return;
+    const fp=[]; for(let k=1;k<poly.length-1;k++) fp.push(...poly[0],...poly[k],...poly[k+1]);
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(fp,3)); g.computeVertexNormals();
+    group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:PCOL[i],transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false,roughness:.9})));
+    const lp=[]; poly.forEach((p,k)=>lp.push(...p,...poly[(k+1)%poly.length]));
+    const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.Float32BufferAttribute(lp,3));
+    group.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:PCOL[i]})));
+    const members=[0,1,2].filter(j=>cls.grp[j]===i);
+    const c=mul(poly.reduce(add,[0,0,0]),1/poly.length);
+    let best=poly[0]; poly.forEach(p=>{ if(dot(p,LABDIR[i])>dot(best,LABDIR[i])) best=p; });
+    const s=makeLabel(members.map(j=>"π"+SUBS[j]).join(" = "),PCSS[i]);
+    s.position.set(...add(c,mul(sub(best,c),.78))); group.add(s);
+  });
+  // 交线
+  const lines=[];
+  for(let a=0;a<cls.reps.length;a++)for(let b=a+1;b<cls.reps.length;b++){
+    const i=cls.reps[a], j=cls.reps[b];
+    if(cls.zero[i]||cls.zero[j]||parallel(rows[i],rows[j])) continue;
+    const L=lineOf(rows[i],rows[j]);
+    if(!lines.some(M=>nrm(cross(M.dir,L.dir))<1e-9*nrm(M.dir)*nrm(L.dir) && nrm(cross(sub(L.p,M.p),M.dir))<1e-7*nrm(M.dir))) lines.push(L);
+  }
+  lastLines=lines;
+  const common = cls.rA===2 && cls.rAb===2;
+  lines.forEach(L=>{ const s=clipLine(L.p,L.dir); if(s) group.add(seg(s[0],s[1], common?0x6b46c1:0x1a202c, common?0.06:0.028)); });
+  if(cls.code==="U"){
+    const P=solveUnique(rows);
+    const sp=new THREE.Mesh(new THREE.SphereGeometry(0.16,24,16),new THREE.MeshStandardMaterial({color:0xd69e2e,roughness:.3}));
+    sp.position.set(...P); group.add(sp);
+    const lb=makeLabel("P","#975a16"); lb.position.set(P[0],P[1],P[2]+0.55); group.add(lb);
+  }
+}
+function onResize(){
+  let s=Math.min(container.clientWidth,Math.round(window.innerHeight*0.62)); s=Math.max(s,320);
+  renderer.setSize(s,s); camera.aspect=1; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize",onResize);
+const CAM0=[13,8.5,8];
+function viewAlong(){
+  const hint=document.getElementById("canvasHint");
+  if(!lastLines.length){ hint.textContent="当前没有交线（平面平行或重合），换一个例子再试"; return; }
+  let d=mul(lastLines[0].dir,1/nrm(lastLines[0].dir));
+  if(dot(d,CAM0)<0) d=mul(d,-1);
+  if(Math.abs(d[2])>0.97){ d=add(d,[0.25,0.1,0]); d=mul(d,1/nrm(d)); }
+  // 长焦 + 远距离 ≈ 正交投影：平行于视线的交线缩成点、平面缩成线
+  camera.fov=3; camera.updateProjectionMatrix(); controls.maxDistance=600;
+  camera.position.set(...mul(d,16*Math.tan(22.5*Math.PI/180)/Math.tan(1.5*Math.PI/180))); controls.target.set(0,0,0); controls.update();
+  hint.textContent="正在顺着交线方向看：交线缩成点，平面缩成线 · 拖动可继续旋转";
+}
+function viewReset(){ camera.fov=45; camera.updateProjectionMatrix(); controls.maxDistance=40; camera.position.set(...CAM0); controls.target.set(0,0,0); controls.update(); }
+document.getElementById("vAlong").onclick=viewAlong;
+document.getElementById("vReset").onclick=viewReset;
+(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); })();
+</script>
+
+<script>
+/* ═════════════ 输入、读数、例子 ═════════════ */
+const PRESETS={
+  U :[[1,1,1,2],[1,-1,0,1],[0,1,-1,-1]],
+  L3:[[1,1,1,2],[1,-1,0,0],[2,0,1,2]],
+  L2:[[1,1,1,2],[2,2,2,4],[1,-1,0,0]],
+  P :[[1,1,1,2],[2,2,2,4],[-1,-1,-1,-2]],
+  N1:[[1,1,1,2],[1,-1,0,0],[2,0,1,4]],
+  N2:[[1,1,1,2],[1,1,1,-1],[1,-1,0,0]],
+  N3:[[1,1,1,2],[1,1,1,-1],[2,2,2,1]],
+  N4:[[1,1,1,2],[2,2,2,4],[1,1,1,-1]],
+};
+const PNAME={U:"交于一点",L3:"三面共线",L2:"两面重合＋相交",P:"三面重合",N1:"三棱柱形",N2:"两平行＋一相交",N3:"三面平行",N4:"两重合＋一平行"};
+let rows=PRESETS.U.map(r=>r.slice());
+
+const aug=document.getElementById("aug");
+(function buildAug(){
+  let h="";
+  for(let i=0;i<3;i++){
+    h+=`<span class="pl" style="color:${PCSS[i]}">π${SUBS[i]}</span>`;
+    for(let k=0;k<3;k++) h+=`<input id="a${i}${k}" inputmode="decimal">`;
+    h+=`<span class="bar"></span><input id="a${i}3" inputmode="decimal">`;
+  }
+  aug.innerHTML=h;
+  let s="";
+  for(let i=0;i<3;i++) s+=`<div class="sl"><span style="color:${PCSS[i]}">平移 π${SUBS[i]}（改 <math><msub><mi>b</mi><mn>${i+1}</mn></msub></math>）</span><input type="range" id="s${i}" min="-6" max="6" step="0.5"><b id="sv${i}"></b></div>`;
+  document.getElementById("sliders").innerHTML=s;
+  for(let i=0;i<3;i++){
+    for(let k=0;k<4;k++) document.getElementById(`a${i}${k}`).addEventListener("input",readInputs);
+    document.getElementById(`s${i}`).addEventListener("input",e=>{ document.getElementById(`a${i}3`).value=e.target.value; readInputs(); });
+  }
+  const pb=document.getElementById("presetBox");
+  pb.innerHTML=`<span style="font-size:12.5px;color:var(--sub);align-self:center">例子：</span>`+ORDER.map(c=>`<button data-c="${c}">${PNAME[c]}</button>`).join("");
+  pb.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+    pb.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); setRows(PRESETS[b.dataset.c]); });
+})();
+function setRows(M){
+  if(camera.fov!==45) viewReset();
+  rows=M.map(r=>r.slice());
+  for(let i=0;i<3;i++) for(let k=0;k<4;k++) document.getElementById(`a${i}${k}`).value=rows[i][k];
+  update();
+}
+function readInputs(e){
+  const M=[];
+  for(let i=0;i<3;i++){ const r=[]; for(let k=0;k<4;k++){ const v=parseFloat(document.getElementById(`a${i}${k}`).value); if(Number.isNaN(v)) return; r.push(v);} M.push(r); }
+  rows=M;
+  if(e&&e.isTrusted&&e.target.type!=="range") document.querySelectorAll("#presetBox button.on").forEach(x=>x.classList.remove("on"));
+  update();
+}
+function readoutHTML(rows,cls){
+  let h=`<div>${rows.map((r,i)=>`<span style="color:${PCSS[i]};font-weight:600">π${SUBS[i]}：</span>${eqML(r)}`).join("<br>")}</div>`;
+  h+=`<div><span class="k">秩</span><math>${RA}<mo>=</mo><mn>${cls.rA}</mn></math>，<math>${RAB}<mo>=</mo><mn>${cls.rAb}</mn></math></div>`;
+  if(cls.zero.some(x=>x)){
+    return h+`<div class="warn">有方程的系数全为 0，它不表示平面，换一组系数试试。</div>`;
+  }
+  const I=INFO[cls.code];
+  let crit = cls.rA<cls.rAb ? `<math>${RA}<mo>&lt;</mo>${RAB}</math>` :
+             (cls.rA===3 ? `<math>${RA}<mo>=</mo>${RAB}<mo>=</mo><mn>3</mn></math>` : `<math>${RA}<mo>=</mo>${RAB}<mo>=</mo><mn>${cls.rA}</mn><mo>&lt;</mo><mn>3</mn></math>`);
+  h+=`<div><span class="k">结论</span><span class="verdict v-${I.v}">${I.tag}</span>　因为 ${crit}</div>`;
+  h+=`<div><span class="k">几何</span>${I.geo}</div>`;
+  if(cls.code==="U"){
+    const P=solveUnique(rows);
+    h+=`<div><span class="k">解</span>公共点 <math><mi>P</mi><mo>=</mo><mo>(</mo>${P.map(x=>valML(x)).join("<mo>,</mo>")}<mo>)</mo></math></div>`;
+  }else if(I.v==="L"){
+    const g=generalSolution(rows,cls);
+    const cs = g.xi.length===1 ? [`<mi>c</mi>`] : [`<msub><mi>c</mi><mn>1</mn></msub>`,`<msub><mi>c</mi><mn>2</mn></msub>`];
+    const terms=g.xi.map((v,k)=>cs[k]+colML(v)).join("<mo>+</mo>");
+    const free = g.xi.length===1?`<mi>c</mi><mo>∈</mo><mi mathvariant="double-struck">R</mi>`:`<msub><mi>c</mi><mn>1</mn></msub><mo>,</mo><msub><mi>c</mi><mn>2</mn></msub><mo>∈</mo><mi mathvariant="double-struck">R</mi>`;
+    h+=`<div><span class="k">通解</span><math><mi class="bm">x</mi><mo>=</mo>${terms}<mo>+</mo>${colML(g.eta)}<mo>,</mo><mspace width="0.6em"/>${free}</math></div>`;
+    h+=`<div style="font-size:13px;color:var(--sub)">自由未知量有 <math><mn>3</mn><mo>−</mo>${RA}<mo>=</mo><mn>${3-cls.rA}</mn></math> 个，所以解集是${cls.rA===2?"一条直线":"一个平面"}。</div>`;
+  }
+  return h;
+}
+let MODE="guide";
+function update(){
+  for(let i=0;i<3;i++){ const v=rows[i][3]; const s=document.getElementById(`s${i}`); s.value=Math.max(-6,Math.min(6,v)); document.getElementById(`sv${i}`).textContent=(Math.round(v*100)/100).toString(); }
+  const cls=classify(rows);
+  if(MODE!=="practice"){ drawSystem(rows,cls,false); document.getElementById("readout").innerHTML=readoutHTML(rows,cls); }
+  if(MODE==="guide") checkTask(cls);
+}
+</script>
+
+<script>
+/* ═════════════ 引导任务 ═════════════ */
+const sameA=(M,P)=>M.every((r,i)=>r.slice(0,3).every((v,k)=>Math.abs(v-P[i][k])<1e-12));
+const TASKS=[
+  { title:"任务 1　看懂“唯一解”",
+    start:"U",
+    doHTML:`三个方程就是三个平面。<b>拖动画面旋转视角</b>，找到三个平面的公共点 <math><mi>P</mi></math>（金色小球），再对照右侧读数：<math>${RA}</math> 与 <math>${RAB}</math> 各是多少？`,
+    manual:"我找到公共点了",
+    insight:`<b>要点：</b>这里 <math>${RA}<mo>=</mo>${RAB}<mo>=</mo><mn>3</mn></math>，方程组有唯一解，它就是三个平面<b>唯一的公共点</b>。把右侧的解代回三个方程，可以验证它同时满足三个方程。` },
+  { title:"任务 2　只改右端常数",
+    start:"L3",
+    doHTML:`现在三个平面交于同一条直线（紫色），方程组有无穷多解。<b>只拖动“平移 π₃”滑块</b>（即只改 <math><msub><mi>b</mi><mn>3</mn></msub></math>），让方程组变成<b>无解</b>。观察 π₃ 是怎样动的，三个平面变成了什么形状？变成无解后，点画面下方的<b>“沿交线方向看”</b>，形状会更清楚。`,
+    check:(c)=>c.code==="N1" && sameA(rows,PRESETS.L3),
+    insight:`<b>要点：</b>改 <math><msub><mi>b</mi><mn>3</mn></msub></math> 只是把 π₃ <b>平移</b>（法向量不变），所以系数矩阵 <math><mi class="bm">A</mi></math> 没变，<math>${RA}<mo>=</mo><mn>2</mn></math> 不变；但 <math>${RAB}</math> 从 2 变成 3，方程组无解。几何上，三个平面两两相交，三条交线互相平行，像一个三棱柱的三个侧面，没有公共点。顺着交线方向看过去，三个平面围成一个三角形；而原来“交于同一直线”时，三条线交于一点。`,
+    quiz:{q:`只改右端常数 <math><mi class="bm">b</mi></math>，能把这个方程组变成“唯一解”吗？`,
+          opts:["能，只要 b 取得合适","不能，因为 R(A) = 2 不会改变，而唯一解需要 R(A) = 3","不能，因为 R(A, b) 不会改变"], ans:1,
+          why:"唯一解要求 R(A) = 3。b 只影响 R(A, b)，改不动 R(A)，几何上平移平面也不会让三个平面的法向量变得不共面。"} },
+  { title:"任务 3　改系数，得到唯一解",
+    start:null,
+    doHTML:`接着上一步。这次<b>改 π₃ 的一个系数</b>（左边三列里第三行的某个数），让方程组有<b>唯一解</b>。改系数时 π₃ 会转动，留意画面的变化。`,
+    check:(c)=>c.code==="U",
+    insight:`<b>要点：</b>改系数矩阵 <math><mi class="bm">A</mi></math> 会让平面转动。当 <math>${RA}<mo>=</mo><mn>3</mn></math> 时，<math>${RAB}</math> 也必然等于 3，所以<b>不论右端 b 取什么</b>，三个平面都交于一点。可以拖拖三个滑块验证：平面怎么平移，公共点都还在。` },
+  { title:"任务 4　造三个互相平行的平面",
+    start:null,
+    doHTML:`自己改系数，让<b>三个平面互相平行且互不重合</b>。提示：三个平面平行，意味着三个方程的 <math><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi></math> 系数成比例。`,
+    check:(c)=>c.code==="N3",
+    insight:`<b>要点：</b>系数成比例 ⇒ <math>${RA}<mo>=</mo><mn>1</mn></math>；三个平面互不重合 ⇒ 右端不按同一比例 ⇒ <math>${RAB}<mo>=</mo><mn>2</mn></math>，无解。再试一试：如果让其中两个平面重合，<math>${RAB}</math> 会是多少？` },
+  { title:"任务 5　总结",
+    start:null,
+    doHTML:`回顾前四个任务，回答下面的问题。`,
+    quizOnly:true,
+    quiz:{q:`三元线性方程组 <math><mi class="bm">A</mi><mi class="bm">x</mi><mo>=</mo><mi class="bm">b</mi></math> 有解的充分必要条件是：`,
+          opts:["R(A) = 3","R(A) = R(A, b)","R(A, b) = 3","|A| ≠ 0"], ans:1,
+          why:"有解 ⇔ R(A) = R(A, b)；在此基础上，R(A) = 3 时唯一解，R(A) < 3 时无穷多解。选项 1 和 4 只是“唯一解”的条件。"},
+    insight:`<b>八种情形汇总：</b>（可在“自由探索”里点例子逐个看）
+      <table class="sum"><tr><th><math>${RA}</math></th><th><math>${RAB}</math></th><th>解</th><th>三个平面的位置关系</th></tr>
+      ${ORDER.map(c=>{const r=classify(PRESETS[c]);return `<tr><td>${r.rA}</td><td>${r.rAb}</td><td>${INFO[c].tag}</td><td class="g">${INFO[c].geo}</td></tr>`;}).join("")}
+      </table>` },
+];
+let tIdx=0; const tDone=TASKS.map(()=>false); let tQuizSel=-1, tQuizOk=false;
+function renderSteps(){
+  document.getElementById("steps").innerHTML=TASKS.map((t,i)=>`<span data-i="${i}" class="${i===tIdx?"cur":""} ${tDone[i]?"done":""}">${tDone[i]?"✓ ":""}${i+1}</span>`).join("");
+}
+document.getElementById("steps").addEventListener("click",e=>{ const s=e.target.closest("span"); if(s) gotoTask(+s.dataset.i); });
+function gotoTask(i){
+  tIdx=i; tQuizSel=-1; tQuizOk=false;
+  const T=TASKS[i];
+  if(T.start) setRows(PRESETS[T.start]);
+  renderTask();
+}
+function quizHTML(Q){
+  return `<div style="margin-top:12px;font-size:14.5px"><b>想一想：</b>${Q.q}</div><div class="opts" id="tOpts">`
+    +Q.opts.map((o,k)=>`<label data-k="${k}"><input type="radio" name="topt">${o}</label>`).join("")
+    +`</div><div class="tbtns"><button class="primary" id="tCheck">确定</button></div><div id="tWhy"></div>`;
+}
+function renderTask(){
+  const T=TASKS[tIdx];
+  let h=`<h3>${T.title}</h3><div class="do">${T.doHTML}</div>`;
+  if(T.quizOnly){
+    h+=quizHTML(T.quiz);
+  }else{
+    h+=`<div class="status ${tDone[tIdx]?"ok":"wait"}" id="tStatus">${tDone[tIdx]?"✓ 完成":"（完成后这里会自动打勾）"}</div>`;
+    if(T.manual && !tDone[tIdx]) h+=`<div class="tbtns"><button class="primary" id="tManual">${T.manual}</button></div>`;
+  }
+  h+=`<div id="tAfter"></div>`;
+  h+=`<div class="tbtns">${tIdx>0?`<button id="tPrev">◂ 上一个任务</button>`:""}${tIdx<TASKS.length-1?`<button id="tNext">下一个任务 ▸</button>`:""}</div>`;
+  document.getElementById("task").innerHTML=h;
+  const bp=document.getElementById("tPrev"); if(bp) bp.onclick=()=>gotoTask(tIdx-1);
+  const bn=document.getElementById("tNext"); if(bn) bn.onclick=()=>gotoTask(tIdx+1);
+  const bm=document.getElementById("tManual"); if(bm) bm.onclick=()=>completeTask();
+  if(T.quizOnly) bindQuiz(T.quiz,()=>{ tDone[tIdx]=true; renderSteps(); showAfter(false); });
+  if(tDone[tIdx]) showAfter(true);
+  renderSteps();
+}
+function bindQuiz(Q,onOk){
+  const box=document.getElementById("tOpts");
+  box.querySelectorAll("label").forEach(l=>l.onclick=()=>{ if(tQuizOk) return; box.querySelectorAll("label").forEach(x=>x.classList.remove("sel")); l.classList.add("sel"); tQuizSel=+l.dataset.k; });
+  document.getElementById("tCheck").onclick=()=>{
+    if(tQuizOk) return;
+    if(tQuizSel<0){ document.getElementById("tWhy").innerHTML=`<div class="feedback no">先选一个选项</div>`; return; }
+    const labs=box.querySelectorAll("label");
+    if(tQuizSel===Q.ans){ tQuizOk=true; labs[Q.ans].classList.add("right");
+      document.getElementById("tWhy").innerHTML=`<div class="feedback ok">✓ 对！${Q.why}</div>`; onOk&&onOk(); }
+    else{ labs[tQuizSel].classList.add("wrong"); document.getElementById("tWhy").innerHTML=`<div class="feedback no">不对，再想想，可以回到画面里试一试。</div>`; }
+  };
+}
+function showAfter(withQuiz){
+  const T=TASKS[tIdx], el=document.getElementById("tAfter"); if(!el) return;
+  el.innerHTML=`<div class="insight">${T.insight}</div>`+(T.quiz&&!T.quizOnly?quizHTML(T.quiz):"");
+  if(T.quiz&&!T.quizOnly) bindQuiz(T.quiz);
+}
+function completeTask(){
+  if(tDone[tIdx]) return;
+  tDone[tIdx]=true;
+  const st=document.getElementById("tStatus"); if(st){ st.className="status ok"; st.textContent="✓ 完成"; }
+  const bm=document.getElementById("tManual"); if(bm) bm.parentNode.remove();
+  tQuizSel=-1; tQuizOk=false; showAfter(true); renderSteps();
+}
+function checkTask(cls){
+  const T=TASKS[tIdx];
+  if(!T || tDone[tIdx] || !T.check) return;
+  if(T.check(cls)) completeTask();
+}
+</script>
+
+<script>
+/* ═════════════ 练习 ═════════════ */
+const QK="la-planes-quiz";
+let qs={attempted:0,correct:0}, streak=0, quiz=null;
+try{ const s=JSON.parse(localStorage.getItem(QK)); if(s){ qs={attempted:s.attempted||0,correct:s.correct||0}; streak=s.streak||0; } }catch(e){}
+const saveQ=()=>{ try{ localStorage.setItem(QK,JSON.stringify({...qs,streak})); }catch(e){} };
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{ for(let k=a.length-1;k>0;k--){ const t=ri(0,k); [a[k],a[t]]=[a[t],a[k]]; } return a; };
+const rvec=()=>{ let v; do{ v=[ri(-2,2),ri(-2,2),ri(-2,2)]; }while(nrm(v)===0); return v; };
+const nz=()=>pick([-2,-1,1,2]);
+function mk(n,x0,e){ return [...n, dot(n,x0)+(e||0)]; }
+function genSystem(code){
+  for(let g=0;g<400;g++){
+    const x0=[ri(-1,1),ri(-1,1),ri(-1,1)];
+    const n1=rvec(), n2=rvec(); let M;
+    if(nrm(cross(n1,n2))===0) continue;
+    const k=nz(), m=nz(), e=nz(), e2=nz();
+    switch(code){
+      case "U": { const n3=rvec(); M=[mk(n1,x0),mk(n2,x0),mk(n3,x0)]; break; }
+      case "L3": { const p=nz(),q=nz(); const n3=add(mul(n1,p),mul(n2,q)); M=[mk(n1,x0),mk(n2,x0),mk(n3,x0)]; break; }
+      case "L2": M=[mk(n1,x0),mk(mul(n1,k),x0),mk(n2,x0)]; break;
+      case "P":  M=[mk(n1,x0),mk(mul(n1,k),x0),mk(mul(n1,m),x0)]; break;
+      case "N1": { const p=nz(),q=nz(); const n3=add(mul(n1,p),mul(n2,q)); M=[mk(n1,x0),mk(n2,x0),mk(n3,x0,e)]; break; }
+      case "N2": M=[mk(n1,x0),mk(mul(n1,k),x0,e),mk(n2,x0)]; break;
+      case "N3": M=[mk(n1,x0),mk(mul(n1,k),x0,e),mk(mul(n1,m),x0,e2)]; break;
+      case "N4": M=[mk(n1,x0),mk(mul(n1,k),x0),mk(mul(n1,m),x0,e)]; break;
+    }
+    shuffle(M);
+    const c=classify(M);
+    if(c.code!==code) continue;
+    if(M.some(r=>r.slice(0,3).some(v=>Math.abs(v)>4)||Math.abs(r[3])>8)) continue;
+    if(M.some(r=>planePoly(nOf(r),r[3]).length<3)) continue;
+    return M;
+  }
+  return PRESETS[code].map(r=>r.slice());
+}
+function genQ(){
+  const code=pick(ORDER), M=genSystem(code), cls=classify(M);
+  if(Math.random()<0.55){
+    const others=shuffle(ORDER.filter(c=>c!==code)).slice(0,3);
+    const opts=shuffle([code,...others]);
+    return {kind:"geo",M,cls,code,opts,sel:-1,done:false};
+  }
+  return {kind:"rank",M,cls,code,done:false};
+}
+function renderQStats(){
+  const acc=qs.attempted?Math.round(qs.correct/qs.attempted*100):0;
+  document.getElementById("quizStats").innerHTML=`已答 <b>${qs.attempted}</b> · 答对 <b>${qs.correct}</b> · 正确率 <b>${acc}%</b> · 连对 <b>${streak}</b>`;
+}
+function showFig(reveal){
+  const hide = quiz.kind==="geo" && !reveal;
+  document.getElementById("veil").style.display = hide?"flex":"none";
+  drawSystem(quiz.M,quiz.cls,hide);
+  document.getElementById("canvasHint").textContent = quiz.kind==="rank"&&!reveal
+    ? "看图回答：旋转视角，观察三个平面的位置关系" : "拖动旋转视角 · 滚轮缩放";
+}
+function renderQ(){
+  const q=quiz, b=document.getElementById("qBody");
+  document.getElementById("qFeedback").className="feedback"; document.getElementById("qFeedback").innerHTML="";
+  ["qSubmit","qHint","qReveal"].forEach(id=>document.getElementById(id).disabled=false);
+  if(q.kind==="geo"){
+    b.innerHTML=`方程组的增广矩阵为 ${augML(q.M)}，三个方程表示的平面是哪种位置关系？`
+      +`<div class="opts" id="qOpts">${q.opts.map((c,k)=>`<label data-k="${k}"><input type="radio" name="qo">${INFO[c].geo}</label>`).join("")}</div>`;
+    b.querySelectorAll("#qOpts label").forEach(l=>l.onclick=()=>{ if(q.done) return; b.querySelectorAll("#qOpts label").forEach(x=>x.classList.remove("sel")); l.classList.add("sel"); q.sel=+l.dataset.k; });
+  }else{
+    b.innerHTML=`<b>只看上面的图</b>（不给方程），判断这个方程组的 <math>${RA}</math> 和 <math>${RAB}</math>：`
+      +`<div style="margin-top:8px"><math>${RA}<mo>=</mo></math> <input class="qin" id="qa" inputmode="numeric">　<math>${RAB}<mo>=</mo></math> <input class="qin" id="qb" inputmode="numeric"></div>`;
+  }
+  showFig(false); renderQStats();
+}
+function solQ(){
+  const q=quiz, c=q.cls;
+  return `<div class="sol">增广矩阵 ${augML(q.M)}，<math>${RA}<mo>=</mo><mn>${c.rA}</mn></math>，<math>${RAB}<mo>=</mo><mn>${c.rAb}</mn></math>，${INFO[q.code].tag}；几何上：${INFO[q.code].geo}。</div>`;
+}
+function finish(ok){
+  const q=quiz; q.done=true; qs.attempted++; if(ok){ qs.correct++; streak++; } else streak=0; saveQ();
+  ["qSubmit","qHint","qReveal"].forEach(id=>document.getElementById(id).disabled=true);
+  const fb=document.getElementById("qFeedback");
+  fb.className = ok?"feedback ok":"feedback"; fb.innerHTML=(ok?"✓ 正确！":`<span class="no">已显示解析（本题记为未答对）</span>`)+solQ();
+  if(q.kind==="geo"){ const labs=document.querySelectorAll("#qOpts label"); labs[q.opts.indexOf(q.code)].classList.add("right"); }
+  showFig(true); renderQStats();
+}
+document.getElementById("qSubmit").onclick=()=>{
+  const q=quiz; if(!q||q.done) return; const fb=document.getElementById("qFeedback");
+  if(q.kind==="geo"){
+    if(q.sel<0){ fb.className="feedback no"; fb.textContent="请先选择一个选项"; return; }
+    if(q.opts[q.sel]===q.code) finish(true); else { fb.className="feedback no"; fb.textContent="不对。先求 R(A) 与 R(A, b)，再看哪些方程的系数成比例。"; }
+  }else{
+    const a=document.getElementById("qa").value.trim(), bb=document.getElementById("qb").value.trim();
+    if(!/^\d$/.test(a)||!/^\d$/.test(bb)){ fb.className="feedback no"; fb.textContent="请填两个整数"; return; }
+    if(+a===q.cls.rA&&+bb===q.cls.rAb) finish(true); else { fb.className="feedback no"; fb.textContent="不对。看平面有没有平行或重合，交线是一条还是几条。"; }
+  }
+};
+document.getElementById("qHint").onclick=()=>{
+  const fb=document.getElementById("qFeedback"); fb.className="feedback";
+  fb.innerHTML = quiz.kind==="geo"
+    ? "提示：先化行阶梯形求两个秩；R(A) < R(A, b) 无解，再看是否有两行的系数成比例（平行或重合）。"
+    : "提示：R(A) = 3 三平面交于一点；R(A) = 2 法向量共面；R(A) = 1 三平面平行或重合。有公共点时 R(A, b) = R(A)，没有公共点时 R(A, b) = R(A) + 1。";
+};
+document.getElementById("qReveal").onclick=()=>{ if(quiz&&!quiz.done) finish(false); };
+document.getElementById("qNext").onclick=()=>{ quiz=genQ(); renderQ(); };
+</script>
+
+<script>
+/* ═════════════ 模式切换 ═════════════ */
+function setMode(m){
+  MODE=m;
+  ["Guide","Explore","Practice"].forEach(k=>document.getElementById("m"+k).classList.toggle("on",m===k.toLowerCase()));
+  document.getElementById("guideCard").style.display = m==="guide"?"":"none";
+  document.getElementById("inputCard").style.display = m==="practice"?"none":"";
+  document.getElementById("quizCard").style.display  = m==="practice"?"":"none";
+  document.getElementById("presetBox").style.display = m==="explore"?"":"none";
+  document.getElementById("veil").style.display="none";
+  document.getElementById("canvasHint").textContent="拖动旋转视角 · 滚轮缩放 · 右键平移（图中只画出立方体范围内的部分）";
+  if(m==="practice"){ quiz=genQ(); renderQ(); }
+  else if(m==="guide"){ gotoTask(tIdx); }
+  else update();
+}
+document.getElementById("mGuide").onclick=()=>setMode("guide");
+document.getElementById("mExplore").onclick=()=>setMode("explore");
+document.getElementById("mPractice").onclick=()=>setMode("practice");
+onResize();
+{ const m=new URLSearchParams(location.search).get("mode"); setMode(["guide","explore","practice"].includes(m)?m:"guide"); }
+</script>
+
+<script>
+/* ── 排版：标点不单独成行、不在行首；左括号不留在行尾（同 L17） ── */
+(function(){
+  const CLOSE=/^[，。、；：）)！？」》,.;:!?…]+/, OPEN=/[（(「《]+$/;
+  function wrapOf(m){
+    if(m.parentNode&&m.parentNode.classList&&m.parentNode.classList.contains("nobr")) return m.parentNode;
+    const s=document.createElement("span"); s.className="nobr"; s.style.whiteSpace="nowrap";
+    m.parentNode.insertBefore(s,m); s.appendChild(m); return s;
+  }
+  function glue(root){
+    root.querySelectorAll("math").forEach(m=>{
+      if(m.getAttribute("display")==="block") return;
+      const host=m.parentNode&&m.parentNode.classList&&m.parentNode.classList.contains("nobr")?m.parentNode:m;
+      let nx=host.nextSibling;
+      if(nx&&nx.nodeType===3){ const k=nx.data.match(CLOSE); if(k){ const w=wrapOf(m); w.appendChild(document.createTextNode(k[0])); nx.data=nx.data.slice(k[0].length); } }
+      const h2=m.parentNode.classList&&m.parentNode.classList.contains("nobr")?m.parentNode:m;
+      let pv=h2.previousSibling;
+      if(pv&&pv.nodeType===3){ const k=pv.data.match(OPEN); if(k){ const w=wrapOf(m); w.insertBefore(document.createTextNode(k[0]),w.firstChild); pv.data=pv.data.slice(0,pv.data.length-k[0].length); } }
+    });
+  }
+  let busy=false;
+  const ob=new MutationObserver(()=>{ if(busy) return; busy=true; ob.disconnect(); glue(document.body); ob.observe(document.body,{childList:true,subtree:true}); busy=false; });
+  glue(document.body); ob.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>
