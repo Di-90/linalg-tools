@@ -25,7 +25,7 @@
   header.appbar .back{margin-left:auto;color:#fff;text-decoration:none;font-size:13px;
        background:rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;}
   header.appbar .back:hover{background:rgba(255,255,255,.3);}
-  .wrap{max-width:1000px;margin:0 auto;padding:18px 20px 50px;}
+  .wrap{max-width:1240px;margin:0 auto;padding:18px 20px 50px;}
   .desc{background:#eef4fb;border:1px solid #cfe0f2;border-left:3px solid var(--blue);
        border-radius:8px;padding:12px 16px;font-size:13.5px;color:#2a4365;margin-bottom:18px;}
   .desc b{color:var(--blue);}
@@ -112,8 +112,10 @@
   .feedback .no{color:#c53030;font-weight:600;}
   .feedback .sol{color:var(--ink);font-weight:400;font-size:14px;margin-top:6px;line-height:1.9;}
   .qbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:start;}
-  @media(max-width:860px){ .layout{grid-template-columns:minmax(0,1fr);} .col-right{order:-1;} }
+  .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;}
+  /* 图固定在左侧(滚动时始终可见),右侧放控件、矩阵、通路列表与"逐条演示"按钮 */
+  .col-left{position:sticky;top:8px;z-index:2;}
+  @media(max-width:860px){ .layout{grid-template-columns:minmax(0,1fr);} .col-left{top:0;} }
   footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:#718096;text-align:center;}
 </style>
 <!-- 百度统计（与 CloudBase 计数并行；事件标签=稳定计数键）-->
@@ -160,16 +162,6 @@ _hmt.push(["_trackEvent", "linalg", "open", "la-adjacency-paths"]);
       <div class="ringlg" id="ringLg"><span><i style="border-color:var(--green)"></i>起点 <math><mi>i</mi></math></span><span><i style="border-color:var(--red)"></i>终点 <math><mi>j</mi></math></span><span><i style="border-color:var(--purple)"></i>起点与终点相同</span></div>
       <div class="tip" id="canvasTip">拖动节点可移动；依次点两个节点，添加或删除它们之间的边</div>
     </div>
-    <div class="card" id="matCard">
-      <h2 id="matTitle">邻接矩阵与它的幂</h2>
-      <div class="mats" id="matBox"></div>
-      <div class="legend" id="matLegend"></div>
-      <div class="steps" id="expBox"></div>
-    </div>
-    <div class="card" id="pathCard">
-      <h2>具体通路</h2>
-      <div class="steps" id="pathBox"></div>
-    </div>
   </div>
 
   <div class="col-right">
@@ -207,6 +199,16 @@ _hmt.push(["_trackEvent", "linalg", "open", "la-adjacency-paths"]);
         <button id="qReveal">看解析</button>
         <button id="qNext">下一题 ▸</button>
       </div>
+    </div>
+    <div class="card" id="matCard">
+      <h2 id="matTitle">邻接矩阵与它的幂</h2>
+      <div class="mats" id="matBox"></div>
+      <div class="legend" id="matLegend"></div>
+      <div class="steps" id="expBox"></div>
+    </div>
+    <div class="card" id="pathCard">
+      <h2>具体通路</h2>
+      <div class="steps" id="pathBox"></div>
     </div>
   </div>
   </div>
@@ -269,7 +271,9 @@ const cj=t=>t.replace(/ +([，。、；：）！？])/g,"$1");
 const canvas=document.getElementById("canvas"), ctx=canvas.getContext("2d"), container=document.getElementById("canvasContainer");
 let W=600,H=380; const R=17;
 function resize(){
-  W=Math.max(300,container.clientWidth); H=Math.round(Math.min(Math.max(W*0.6,280),420));
+  W=Math.max(300,container.clientWidth);
+  const narrow=window.innerWidth<=860, vh=window.innerHeight||600;
+  H=Math.round(Math.min(Math.max(W*0.6,240),440, narrow? vh*0.42 : vh-90));
   const dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
   canvas.style.width=W+"px"; canvas.style.height=H+"px"; ctx.setTransform(dpr,0,0,dpr,0,0); drawGraph();
@@ -384,7 +388,7 @@ function toggleEdge(a,b){ const v=G.A[a][b]?0:1; G.A[a][b]=v; if(!G.directed) G.
 function updateTip(){
   const t=document.getElementById("canvasTip");
   t.innerHTML= sel>=0 ? `已选中节点 ${sel+1}，再点另一个节点：${G.directed?"添加或删除从节点 "+(sel+1)+" 出发、指向它的边":"添加或删除它们之间的边"}（点空白处取消）`
-                         : '拖动节点可移动；依次点两个节点，添加或删除它们之间的边；也可以点下方矩阵 <math><mi class="bm">A</mi></math> 的格子';
+                         : '拖动节点可移动；依次点两个节点，添加或删除它们之间的边；也可以点邻接矩阵 <math><mi class="bm">A</mi></math> 的格子';
 }
 function fillSelects(){
   const n=G.names.length, opt=v=>`<option value="${v}">${lab(G,v)}</option>`;
