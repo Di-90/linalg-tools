@@ -130,13 +130,13 @@ _hmt.push(["_trackEvent", "linalg", "open", "la-gram-schmidt"]);
         <mo>,</mo><mspace width="1.4em"/>
         <msub><mi class="bm">b</mi><mn>2</mn></msub><mo>=</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>&#x2212;</mo>
         <mfrac>
-          <mrow><mo>[</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></mrow>
-          <mrow><mo>[</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></mrow>
+          <mrow><mo>(</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></mrow>
+          <mrow><mo>(</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></mrow>
         </mfrac>
         <msub><mi class="bm">b</mi><mn>1</mn></msub>
       </math>
     </div>
-    其中 <math><mo>[</mo><mi class="bm">x</mi><mo>,</mo><mi class="bm">y</mi><mo>]</mo></math> 表示内积。单位化：<math><msub><mi class="bm">e</mi><mi>i</mi></msub></math> <math><mo>=</mo><msub><mi class="bm">b</mi><mi>i</mi></msub><mo>/</mo><mo fence="true" form="prefix" lspace="0" rspace="0">|</mo><msub><mi class="bm">b</mi><mi>i</mi></msub><mo fence="true" form="postfix" lspace="0" rspace="0">|</mo></math>。拖动画布上的向量端点，或输入坐标，再点“单步演示”一步步观察。
+    其中 <math><mo>(</mo><mi class="bm">x</mi><mo>,</mo><mi class="bm">y</mi><mo>)</mo></math> 表示内积。单位化：<math><msub><mi class="bm">e</mi><mi>i</mi></msub></math> <math><mo>=</mo><msub><mi class="bm">b</mi><mi>i</mi></msub><mo>/</mo><mo fence="true" form="prefix" lspace="0" rspace="0">|</mo><msub><mi class="bm">b</mi><mi>i</mi></msub><mo fence="true" form="postfix" lspace="0" rspace="0">|</mo></math>。拖动画布上的向量端点，或输入坐标，再点“单步演示”一步步观察。
   </div>
 
   <div class="modebar">
@@ -446,12 +446,12 @@ function renderStepInfo(g,dep){
         h+=`<div class="stepline"><b>① </b><math><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>=</mo><msub><mi class="bm">a</mi><mn>1</mn></msub></math> ${V(g.b1)}</div>`;
     }
     if(step>=2){
-        h+=`<div class="stepline"><b>② </b>内积 <math><mo>[</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo>${numEq(g.num)}</math>，`
-          +`<math><mo>[</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo>${numEq(g.den)}</math></div>`;
-        h+=`<div class="stepline">系数 <math><mfrac><mrow><mo>[</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></mrow><mrow><mo>[</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></mrow></mfrac>${numEq(g.k)}</math>`
+        h+=`<div class="stepline"><b>② </b>内积 <math><mo>(</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo>${numEq(g.num)}</math>，`
+          +`<math><mo>(</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo>${numEq(g.den)}</math></div>`;
+        h+=`<div class="stepline">系数 <math><mfrac><mrow><mo>(</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></mrow><mrow><mo>(</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></mrow></mfrac>${numEq(g.k)}</math>`
           +`，投影向量 ${V(g.proj)}</div>`;
         h+=`<div class="stepline"><math><msub><mi class="bm">b</mi><mn>2</mn></msub><mo>=</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>&#x2212;</mo></math>投影向量 ${V(g.b2)}，`
-          +`验证 <math><mo>[</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>2</mn></msub><mo>]</mo><mo>=</mo><mn>0</mn></math> ✓</div>`;
+          +`验证 <math><mo>(</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>2</mn></msub><mo>)</mo><mo>=</mo><mn>0</mn></math> ✓</div>`;
     }
     if(step>=3){
         h+=`<div class="stepline"><b>③ </b><math><mo fence="true" form="prefix" lspace="0" rspace="0">|</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo fence="true" form="postfix" lspace="0" rspace="0">|</mo>${normEq(g.b1)}</math>，`
@@ -605,13 +605,13 @@ function coordML2(u){ return `<math><mo>(</mo><mn>${u.x}</mn><mo>,</mo><mn>${u.y
 function genProblem(){
   const r=Math.random();
   if(r<0.34){
-    // coef：b1、a2 随机，求 [a2,b1]/[b1,b1]
+    // coef：b1、a2 随机，求 (a2,b1)/(b1,b1)
     let b1,av;
     do{ b1=nzVec(-3,3); av=nzVec(-3,3); }while(Math.abs(cross(b1,av))<1e-9);
     const num=dot(av,b1), den=dot(b1,b1);
     return {kind:"coef", b1, a2:av, num, den, done:false, correct:false};
   }else if(r<0.67){
-    // b2：选 b1 使 [b1,b1]∈{1,2} → b2 分量为整或半整；a2 随机
+    // b2：选 b1 使 (b1,b1)∈{1,2} → b2 分量为整或半整；a2 随机
     const B1=[{x:1,y:0},{x:0,y:1},{x:1,y:1},{x:1,y:-1},{x:-1,y:1},{x:-1,y:0},{x:0,y:-1}];
     let b1,av,b2;
     let tries=0;
@@ -644,14 +644,14 @@ function renderProblem(){
     body.innerHTML=
       `已知 <math><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>=</mo></math>${coordML2(q.b1)}，`
       +`<math><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>=</mo></math>${coordML2(q.a2)}。<br>`
-      +`求施密特投影系数 <math><mfrac><mrow><mo>[</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></mrow><mrow><mo>[</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></mrow></mfrac></math>（填分子、分母，可不约分）：`
+      +`求施密特投影系数 <math><mfrac><mrow><mo>(</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></mrow><mrow><mo>(</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></mrow></mfrac></math>（填分子、分母，可不约分）：`
       +`<div class="ans"><span class="fracin"><input class="qin" id="qNum" type="number" placeholder="分子"><span class="bar"></span><input class="qin" id="qDen" type="number" placeholder="分母"></span></div>`;
     ["qNum","qDen"].forEach(id=>document.getElementById(id).addEventListener("keydown",e=>{ if(e.key==="Enter") submitAnswer(); }));
   }else if(q.kind==="b2"){
     body.innerHTML=
       `已知 <math><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>=</mo></math>${coordML2(q.b1)}，`
       +`<math><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>=</mo></math>${coordML2(q.a2)}。<br>`
-      +`求正交向量 <math><msub><mi class="bm">b</mi><mn>2</mn></msub><mo>=</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>&#x2212;</mo><mfrac><mrow><mo>[</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></mrow><mrow><mo>[</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></mrow></mfrac><msub><mi class="bm">b</mi><mn>1</mn></msub></math> 的坐标：`
+      +`求正交向量 <math><msub><mi class="bm">b</mi><mn>2</mn></msub><mo>=</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>&#x2212;</mo><mfrac><mrow><mo>(</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></mrow><mrow><mo>(</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></mrow></mfrac><msub><mi class="bm">b</mi><mn>1</mn></msub></math> 的坐标：`
       +`<div class="ans"><math><msub><mi class="bm">b</mi><mn>2</mn></msub><mo>=</mo><mo>(</mo></math>`
       +`<input class="qin" id="qBx" type="number" step="0.5" placeholder="x"><math><mo>,</mo></math>`
       +`<input class="qin" id="qBy" type="number" step="0.5" placeholder="y"><math><mo>)</mo></math></div>`
@@ -721,7 +721,7 @@ function submitAnswer(){
     if(d===0){ fb.className="feedback no"; fb.textContent="分母不能为 0"; return; }
     // 允许不约分：判断 p/d 是否等于 num/den
     if(Math.abs(p*q.den - q.num*d)<1e-6) markCorrect();
-    else { fb.className="feedback no"; fb.textContent="还不对～ 分子是 [a₂,b₁]，分母是 [b₁,b₁]。（可点“看解析”）"; }
+    else { fb.className="feedback no"; fb.textContent="还不对～ 分子是 (a₂,b₁)，分母是 (b₁,b₁)。（可点“看解析”）"; }
   }else if(q.kind==="b2"){
     const bx=parseFloat(document.getElementById("qBx").value);
     const by=parseFloat(document.getElementById("qBy").value);
@@ -739,8 +739,8 @@ function submitAnswer(){
 function solHTML(){
   const q=quiz;
   if(q.kind==="coef")
-    return `<div class="sol"><math><mo>[</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo><mo>=</mo><mn>${q.num}</mn></math>，`
-      +`<math><mo>[</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo><mo>=</mo><mn>${q.den}</mn></math>，`
+    return `<div class="sol"><math><mo>(</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo><mo>=</mo><mn>${q.num}</mn></math>，`
+      +`<math><mo>(</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo><mo>=</mo><mn>${q.den}</mn></math>，`
       +`系数 <math><mo>=</mo><mfrac><mn>${q.num}</mn><mn>${q.den}</mn></mfrac><mo>=</mo>${fracML(q.num,q.den)}</math>。</div>`;
   if(q.kind==="b2"){
     const k=q.num/q.den;
@@ -772,9 +772,9 @@ function onHint(){
   const q=quiz; if(!q) return;
   const fb=document.getElementById("qFeedback"); fb.className="feedback";
   if(q.kind==="coef")
-    fb.innerHTML=`提示：分子 <math><mo>[</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></math> = 两向量对应分量乘积之和；分母 <math><mo>[</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></math> = <math><msub><mi class="bm">b</mi><mn>1</mn></msub></math> 各分量平方和。`;
+    fb.innerHTML=`提示：分子 <math><mo>(</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></math> = 两向量对应分量乘积之和；分母 <math><mo>(</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></math> = <math><msub><mi class="bm">b</mi><mn>1</mn></msub></math> 各分量平方和。`;
   else if(q.kind==="b2")
-    fb.innerHTML=`提示：先求系数 <math><mo>[</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo><mo>/</mo><mo>[</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>]</mo></math>，再用 <math><msub><mi class="bm">a</mi><mn>2</mn></msub></math> 减去 系数×<math><msub><mi class="bm">b</mi><mn>1</mn></msub></math>。`;
+    fb.innerHTML=`提示：先求系数 <math><mo>(</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo><mo>/</mo><mo>(</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>,</mo><msub><mi class="bm">b</mi><mn>1</mn></msub><mo>)</mo></math>，再用 <math><msub><mi class="bm">a</mi><mn>2</mn></msub></math> 减去 系数×<math><msub><mi class="bm">b</mi><mn>1</mn></msub></math>。`;
   else
     fb.innerHTML=`提示：正交 ⟺ 内积 <math><mi class="bm">u</mi><mo>&#x22C5;</mo><mi class="bm">v</mi><mo>=</mo><msub><mi>u</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>u</mi><mn>2</mn></msub><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></math>。`;
 }
